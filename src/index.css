@@ -1,1 +1,22 @@
 @import "tailwindcss";
+
+#hero{
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: contain;
+    background-image: url("../public/310-3107131_earth-map-3d-png 3.png");
+}
+
+#hero1{
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: contain;
+    background-image: url("../public/533-5331505_planet-mars-hd-png-download 1.png");
+}
+
+#hero2{
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: contain;
+    background-image: url("../public/pngegg (4) 1.png");
+}
