@@ -17,19 +17,19 @@ function Header() {
                                 <img src="/Location.png" alt="" />
                             </div>
                             <select className="text-[14px] font-[400] hover:text-orange-500" name="" id="">
-                                <option value="ru">Россия</option>
-                                <option value="en">Англия</option>
-                                <option value="uz">Узбекистан</option>
+                                <option value="ru">{currentLang.countryRussia}</option>
+                                <option value="en">{currentLang.countryEngland}</option>
+                                <option value="uz">{currentLang.countryUzbekistan}</option>
                             </select>
                         </div>
-                        <a href="#address" className="text-[14px] font-[400] hover:text-orange-500">Проверить адрес</a>
-                        <p className="text-[14px] font-[400] hover:text-orange-500">Среднее время доставки*:00:24:19</p>
+                        <a href="#address" className="text-[14px] font-[400] hover:text-orange-500">{currentLang.checkAddress}</a>
+                        <p className="text-[14px] font-[400] hover:text-orange-500">{currentLang.averageDeliveryTime} 00:24:19</p>
                     </div>
                     <div className="flex gap-[40px] items-center">
-                        <p className="text-[14px] font-[400] hover:text-orange-500">Время работы: с 11:00 до 23:00</p>
+                        <p className="text-[14px] font-[400] hover:text-orange-500">{currentLang.workingHours}</p>
                         <div className="flex gap-[4px] items-center">
                             <img src="/Account.png" alt="" />
-                            <p className="text-[14px] font-[400] hover:text-orange-500">Войти в аккаунт</p>
+                            <p className="text-[14px] font-[400] hover:text-orange-500">{currentLang.login}</p>
                         </div>
                     </div>
                 </div>

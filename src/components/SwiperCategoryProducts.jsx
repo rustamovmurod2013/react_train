@@ -39,7 +39,7 @@ export default function SwiperCategoryProducts() {
 
     return (
         <div>
-            <div className="flex gap-[18px] justify-between items-center py-[30px]">
+            <div className="flex gap-[10px] justify-between items-center py-[30px]">
                 {
                     categories?.map((el) => {
                         return (
@@ -49,9 +49,9 @@ export default function SwiperCategoryProducts() {
                                 onClick={() => {
                                     setSwiperProducts(el.id)
                                 }}
-                                className="flex flex-col items-center justify-center gap-[10px] border border-[#F0F0F0] py-[20px] px-[40px] text-center rounded-[12px] cursor-pointer hover:text-[red] hover:shadow-lg transition-all duration-300 max-w-[135px] max-h-[104px] bg-white"
+                                className="flex flex-col items-center justify-center gap-[10px] border border-[#F0F0F0] py-[20px] px-[40px] text-center rounded-[12px] cursor-pointer hover:text-[red] hover:shadow-lg transition-all duration-300 w-full max-w-[200px] h-[150px] bg-white"
                             >
-                                <div className="w-[32px] h-[32px]">
+                                <div className="w-[50px] h-[50px]">
                                     <img className="w-full h-full object-contain" src={el.categoryImg} alt="" />
                                 </div>
                                 <h1 className="text-[18px] font-[400] line-clamp-1">{el.categoryName}</h1>

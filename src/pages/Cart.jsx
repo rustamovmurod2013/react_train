@@ -1,11 +1,13 @@
 import { useContext } from "react"
-import { CartContext } from "../context/context"
+import { CartContext, ChangeLangContext } from "../context/context"
 import axios from "axios";
 
 
 function Cart() {
 
     const { cart, decrease, increase } = useContext(CartContext);
+    const { currentLang } = useContext(ChangeLangContext);
+    const total = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
 
     async function submitForm(e) {
         e.preventDefault();
@@ -14,7 +16,12 @@ function Cart() {
             location: formData.get("location"),
             email: formData.get("email"),
             phone: formData.get("phone"),
-            name: formData.get("name")
+            name: formData.get("name"),
+            house: formData.get("house"),
+            entrance: formData.get("entrance"),
+            floor: formData.get("floor"),
+            apartment: formData.get("apartment"),
+            intercom: formData.get("intercom")
         }
 
         const message = `
@@ -29,12 +36,17 @@ function Cart() {
             📦 Quantity: ${el.qty}
             `
         }).join("\n")}
-        💰 Total: $ ${cart.reduce((acc, item) => acc + item.price * item.qty, 0).toFixed(2)}
+        💰 Total: $ ${total.toFixed(2)}
 
         👤 Name: ${data.name}
         📱 Phone: ${data.phone}
         📙 Email: ${data.email}
-        🏠 Location ${data.location}
+        🏠 Street: ${data.location}
+        🏢 House: ${data.house}
+        🚪 Entrance: ${data.entrance}
+        🪜 Floor: ${data.floor}
+        🚪 Apartment: ${data.apartment}
+        🔔 Intercom: ${data.intercom}
 
         `
 
@@ -51,21 +63,21 @@ function Cart() {
             );
 
             if (res.status === 200) {
-                alert("Malumot yuborildi");
+                alert(currentLang.orderSent);
                 e.target.reset();
             } else {
-                alert("Hatolik yuz berdi");
+                alert(currentLang.sendError);
             }
 
         } catch (err) {
-            alert("❌ Не удалось отправить заявку");
+            alert(`❌ ${currentLang.sendError}`);
             console.error(err);
         }
     };
 
     return (
         <div className="container mx-auto">
-            <h1 className="text-[40px] font-[600] mt-[40px]">Ваш заказ</h1>
+            <h1 className="text-[40px] font-[600] mt-[40px]">{currentLang.yourOrder}</h1>
             <div className="flex flex-col py-[20px] gap-5">
                 {
                     cart.map((el) => {
@@ -82,12 +94,12 @@ function Cart() {
                                 </div>
                                 <div className="flex items-center gap-[40px]">
                                     <div className="flex items-center justify-between rounded-2xl overflow-hidden">
-                                        <button onClick={() => decrease(el.id)} className="flex-1 p-3 bg-[#FFEEE2] text-[#FF7010] text-xl font-bold hover:bg-[#fddbc2]">-</button>
-                                        <span className="flex-1 p-3 bg-[#FFEEE2] border-y border-gray-200 text-center text-xl font-bold text-[#FF7010]">{el.qty}</span>
-                                        <button onClick={() => increase(el.id)} className="flex-1 p-3 bg-[#FFEEE2] text-[#FF7010] text-xl font-bold hover:bg-[#fad5bb]">+</button>
+                                        <button onClick={() => decrease(el.id)} className="flex justify-center items-center w-[50px] h-[50px] py-[10px] px-[22px] bg-amber-500 text-white text-xl font-bold hover:bg-amber-600">-</button>
+                                        <span className="flex w-[50px] h-[50px] py-[10px] px-[22px] justify-center items-center bg-white border-y border-gray-200 text-center text-xl font-bold">{el.qty}</span>
+                                        <button onClick={() => increase(el.id)} className="flex justify-center items-center w-[50px] h-[50px] py-[10px] px-[22px] bg-amber-500 text-white text-xl font-bold hover:bg-amber-600">+</button>
                                     </div>
                                     <div>
-                                        <h1 className="text-[20px] font-[600] text-[#FF7010]">от ${el.price * (cart?.find((item) => item.id === el.id)?.qty ?? 1)}</h1>
+                                        <h1 className="text-[18px] font-[600] text-[#FF7010]">{currentLang.from} ${(el.price * (cart?.find((item) => item.id === el.id)?.qty ?? 1)).toFixed(2)}</h1>
                                     </div>
                                 </div>
                             </div>
@@ -96,24 +108,66 @@ function Cart() {
                 }
             </div>
             <div className="py-[40px]">
-                <form onSubmit={submitForm} className="max-w-sm mx-auto space-y-4">
-                    <div className="flex flex-col gap-[8px]">
-                        <label htmlFor="location" className="block mg-2.5 text-[14px] font-[400] text-[#A5A5A5] text-heading">Location</label>
-                        <input type="text" id="location" name="location" className="bg-[white] border border-[#d7d5d5] focus:border-brend block w-full px-[16px] py-[13px] shadow-xs rounded-[6px]" required />
+                <form onSubmit={submitForm}>
+                    <div className="flex flex-col gap-[16px] py-[20px]">
+                        <h1 className="text-[24px] font-[600]">{currentLang.aboutYou}</h1>
+                        <div className="flex items-center gap-[20px]">
+                            <div className="flex flex-col gap-[8px] w-full">
+                                <label className="text-[14px] font-[400] text-[#A5A5A5]" htmlFor="name">{currentLang.name}</label>
+                                <input id="name" name="name" className="bg-white text-[16px] font-[400] text-[#A5A5A5] py-[13px] px-[16px] rounded-[6px] border border-[#F0F0F0] w-full" type="text" required />
+                            </div>
+                            <div className="flex flex-col gap-[8px] w-full">
+                                <label className="text-[14px] font-[400] text-[#A5A5A5]" htmlFor="phone">{currentLang.phone}</label>
+                                <input id="phone" name="phone" className="bg-white text-[16px] font-[400] text-[#A5A5A5] py-[13px] px-[16px] rounded-[6px] border border-[#F0F0F0] w-full" type="tel" required />
+                            </div>
+                            <div className="flex flex-col gap-[8px] w-full">
+                                <label className="text-[14px] font-[400] text-[#A5A5A5]" htmlFor="email">{currentLang.email}</label>
+                                <input id="email" name="email" className="bg-white text-[16px] font-[400] text-[#A5A5A5] py-[13px] px-[16px] rounded-[6px] border border-[#F0F0F0] w-full" type="email" required />
+                            </div>
+                        </div>
                     </div>
-                    <div className="flex flex-col gap-[8px]">
-                        <label htmlFor="email" className="block mg-2.5 text-[14px] font-[400] text-[#A5A5A5] text-heading">Email</label>
-                        <input type="email" id="email" name="email" className="bg-[white] border border-[#d7d5d5] focus:border-brend block w-full px-[16px] py-[13px] shadow-xs rounded-[6px]" required />
+                    <div>
+                        <div className="flex items-center justify-between py-[15px]">
+                            <h1 className="text-[24px] font-[600]">{currentLang.delivery}</h1>
+                            <div className="flex justify-end w-full">
+                                <button type="button" className="text-[16px] font-[400] text-[#FFFFFF] py-[13px] px-[20px] rounded-[6px] bg-[#FF7010] max-w-[175px] w-full">{currentLang.delivery}</button>
+                                <button type="button" className="text-[16px] font-[400] py-[13px] px-[20px] rounded-[6px] bg-[white] max-w-[175px] w-full">{currentLang.pickup}</button>
+                            </div>
+                        </div>
+                        <div className="flex flex-col gap-[8px] w-full py-[15px]">
+                            <label className="text-[14px] font-[400] text-[#A5A5A5]" htmlFor="location">{currentLang.street}</label>
+                            <input id="location" name="location" className="text-[16px] text-[#A5A5A5] font-[400] bg-white py-[13px] px-[16px] rounded-[6px] border border-[#F0F0F0] w-full" type="text" required />
+                        </div>
+                        <div className="flex gap-[20px] py-[15px]">
+                            <div className="flex flex-col gap-[8px] w-full">
+                                <label className="text-[14px] font-[400] text-[#A5A5A5]" htmlFor="house">{currentLang.house}</label>
+                                <input id="house" name="house" className="text-[16px] text-[#A5A5A5] font-[400] bg-white py-[13px] px-[16px] rounded-[6px] border border-[#F0F0F0] w-full" type="text" required />
+                            </div>
+                            <div className="flex flex-col gap-[8px] w-full">
+                                <label className="text-[14px] font-[400] text-[#A5A5A5]" htmlFor="entrance">{currentLang.entrance}</label>
+                                <input id="entrance" name="entrance" className="text-[16px] text-[#A5A5A5] font-[400] bg-white py-[13px] px-[16px] rounded-[6px] border border-[#F0F0F0] w-full" type="text" required />
+                            </div>
+                            <div className="flex flex-col gap-[8px] w-full">
+                                <label className="text-[14px] font-[400] text-[#A5A5A5]" htmlFor="floor">{currentLang.floor}</label>
+                                <input id="floor" name="floor" className="text-[16px] text-[#A5A5A5] font-[400] bg-white py-[13px] px-[16px] rounded-[6px] border border-[#F0F0F0] w-full" type="text" required />
+                            </div>
+                            <div className="flex flex-col gap-[8px] w-full">
+                                <label className="text-[14px] font-[400] text-[#A5A5A5]" htmlFor="apartment">{currentLang.apartment}</label>
+                                <input id="apartment" name="apartment" className="text-[16px] text-[#A5A5A5] font-[400] bg-white py-[13px] px-[16px] rounded-[6px] border border-[#F0F0F0] w-full" type="text" required />
+                            </div>
+                            <div className="flex flex-col gap-[8px] w-full">
+                                <label className="text-[14px] font-[400] text-[#A5A5A5]" htmlFor="intercom">{currentLang.intercom}</label>
+                                <input id="intercom" name="intercom" className="text-[16px] text-[#A5A5A5] font-[400] bg-white py-[13px] px-[16px] rounded-[6px] border border-[#F0F0F0] w-full" type="text" required />
+                            </div>
+                        </div>
                     </div>
-                    <div className="flex flex-col gap-[8px]">
-                        <label htmlFor="phone" className="block mg-2.5 text-[14px] font-[400] text-[#A5A5A5] text-heading">Phone Number</label>
-                        <input type="number" id="phone" name="phone" className="bg-[white] border border-[#d7d5d5] focus:border-brend block w-full px-[16px] py-[13px] shadow-xs rounded-[6px]" required />
+                    <div className="flex items-center justify-between">
+                        <div className="flex gap-3 border-t border-[#F0F0F0] py-5 text-[24px] font-[600]">
+                            <span className="text-[#FF7010]">{currentLang.total}</span>
+                            <span className="text-[#FF7010]">${total.toFixed(2)}</span>
+                        </div>
+                        <button className="text-[16px] font-[400] text-[#FFFFFF] py-[13px] px-[20px] rounded-[6px] bg-[#FF7010] max-w-[175px] w-full">{currentLang.checkout}</button>
                     </div>
-                    <div className="flex flex-col gap-[8px]">
-                        <label htmlFor="name" className="block mg-2.5 text-[14px] font-[400] text-[#A5A5A5] text-heading">Name</label>
-                        <input type="text" id="name" name="name" className="bg-[white] border border-[#d7d5d5] focus:border-brend block w-full px-[16px] py-[13px] shadow-xs rounded-[6px]" required />
-                    </div>
-                    <button className="w-full h-12.5 rounded-2xl bg-amber-500 text-white text-[25px]" type="submit">Submit</button>
                 </form>
             </div>
         </div>
